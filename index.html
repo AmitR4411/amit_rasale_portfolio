@@ -65,6 +65,10 @@
             <a class="button button-primary" href="#projects">Explore my work <span aria-hidden="true">↗</span></a>
             <a class="button button-quiet" href="mailto:amitrasale4411@gmail.com">Contact me <span aria-hidden="true">↗</span></a>
           </div>
+          <div class="resume-actions" aria-label="Résumé options">
+            <a href="./CV_Amit_Rasale.pdf" target="_blank" rel="noreferrer" aria-label="Preview Amit Rasale's résumé in a new tab">Preview résumé <span aria-hidden="true">↗</span></a>
+            <a href="./CV_Amit_Rasale.pdf" download="Amit-Rasale-Resume.pdf" aria-label="Download Amit Rasale's résumé PDF">Download PDF <span aria-hidden="true">↓</span></a>
+          </div>
           <div class="hero-meta">
             <span><span class="meta-icon">✳</span> 4.5+ years building software</span>
             <span><span class="meta-icon">⌖</span> Pune, India · Open to remote</span>
@@ -301,12 +305,12 @@
             <p class="heading-aside">A growing collection of learning across Claude, AI engineering, retrieval, and Python.</p>
           </div>
           <div class="certificate-summary" aria-label="Filter certificates by provider">
-            <button class="certificate-filter" type="button" data-certificate-filter="all" aria-pressed="true">All <b>11</b></button>
-            <button class="certificate-filter" type="button" data-certificate-filter="anthropic" aria-pressed="false"><i class="provider-dot provider-dot--anthropic" aria-hidden="true"></i> Anthropic <b>05</b></button>
-            <button class="certificate-filter" type="button" data-certificate-filter="udemy" aria-pressed="false"><i class="provider-dot provider-dot--udemy" aria-hidden="true"></i> Udemy <b>06</b></button>
-            <span class="certificate-count" data-certificate-count aria-live="polite">11 certificates</span>
+            <button class="certificate-filter" type="button" data-certificate-filter="anthropic" aria-expanded="false" aria-controls="certificate-grid"><i class="provider-dot provider-dot--anthropic" aria-hidden="true"></i> Anthropic <b>05</b></button>
+            <button class="certificate-filter" type="button" data-certificate-filter="udemy" aria-expanded="false" aria-controls="certificate-grid"><i class="provider-dot provider-dot--udemy" aria-hidden="true"></i> Udemy <b>06</b></button>
+            <button class="certificate-filter" type="button" data-certificate-filter="all" aria-expanded="false" aria-controls="certificate-grid">All <b>11</b></button>
+            <span class="certificate-count" data-certificate-count aria-live="polite">Select a provider to view certificates</span>
           </div>
-          <div class="certificate-grid">
+          <div class="certificate-grid" id="certificate-grid">
             <article class="certificate-card" data-provider="anthropic">
               <a class="certificate-preview certificate-preview--document" href="./Anthropic%20Certificate/AI%20Fluency%20Framework%20%26%20Foundations.png" target="_blank" rel="noreferrer" aria-label="Open AI Fluency Framework certificate preview"><img src="./Anthropic%20Certificate/AI%20Fluency%20Framework%20%26%20Foundations.png" alt="AI Fluency Framework and Foundations certificate" loading="lazy" /><span>ANTHROPIC</span></a>
               <div class="certificate-info"><p class="certificate-provider">ANTHROPIC <span>FOUNDATIONS</span></p><h3>AI Fluency Framework &amp; Foundations</h3><a class="certificate-link" href="./Anthropic%20Certificate/AI%20Fluency%20Framework%20%26%20Foundations.pdf" target="_blank" rel="noreferrer">View certificate <span aria-hidden="true">↗</span></a></div>
@@ -393,8 +397,18 @@
               <li class="stack-item"><img src="./assets/logos/rag.png" alt="" loading="lazy" /><span>RAG</span></li>
               <li class="stack-item"><img src="./assets/logos/vector-search.png" alt="" loading="lazy" /><span>Vector search</span></li>
               <li class="stack-item"><img src="./assets/logos/pandas.png" alt="" loading="lazy" /><span>Pandas</span></li>
+            </ul>
+          </article>
+          <article class="stack-group">
+            <h3 class="stack-label">DATABASES &amp; VECTOR STORES</h3>
+            <ul class="stack-items">
+              <li class="stack-item"><img src="./assets/logos/postgresql.png" alt="" loading="lazy" /><span>PostgreSQL</span></li>
+              <li class="stack-item"><img src="./assets/logos/mysql.png" alt="" loading="lazy" /><span>MySQL</span></li>
+              <li class="stack-item"><img src="./assets/logos/mongodb.png" alt="" loading="lazy" /><span>MongoDB</span></li>
+              <li class="stack-item"><img src="./assets/logos/postgresql.png" alt="" loading="lazy" /><span>pgvector</span></li>
               <li class="stack-item"><img src="./assets/logos/pinecone.png" alt="" loading="lazy" /><span>Pinecone</span></li>
-              <li class="stack-item"><img src="./assets/logos/azure.png" alt="" loading="lazy" /><span>Azure AI Search</span></li>
+              <li class="stack-item"><img src="./assets/logos/qdrant.png" alt="" loading="lazy" /><span>Qdrant</span></li>
+              <li class="stack-item"><img src="./assets/logos/vector-search.png" alt="" loading="lazy" /><span>Vector DBs</span></li>
             </ul>
           </article>
           <article class="stack-group">
@@ -404,7 +418,23 @@
               <li class="stack-item"><img src="./assets/logos/docker.png" alt="" loading="lazy" /><span>Docker</span></li>
               <li class="stack-item"><img src="./assets/logos/jenkins.png" alt="" loading="lazy" /><span>Jenkins</span></li>
               <li class="stack-item"><img src="./assets/logos/git.png" alt="" loading="lazy" /><span>Git</span></li>
-              <li class="stack-item"><img src="./assets/logos/postgresql.png" alt="" loading="lazy" /><span>PostgreSQL</span></li>
+            </ul>
+          </article>
+          <article class="stack-group">
+            <h3 class="stack-label">AWS SERVICES</h3>
+            <ul class="stack-items">
+              <li class="stack-item"><img src="./assets/logos/aws.png" alt="" loading="lazy" /><span>EC2</span></li>
+              <li class="stack-item"><img src="./assets/logos/aws.png" alt="" loading="lazy" /><span>S3</span></li>
+              <li class="stack-item"><img src="./assets/logos/aws.png" alt="" loading="lazy" /><span>IAM</span></li>
+              <li class="stack-item"><img src="./assets/logos/aws.png" alt="" loading="lazy" /><span>Lambda</span></li>
+              <li class="stack-item"><img src="./assets/logos/aws.png" alt="" loading="lazy" /><span>CloudWatch</span></li>
+            </ul>
+          </article>
+          <article class="stack-group">
+            <h3 class="stack-label">AZURE AI</h3>
+            <ul class="stack-items">
+              <li class="stack-item"><img src="./assets/logos/azure.png" alt="" loading="lazy" /><span>Azure AI Search</span></li>
+              <li class="stack-item"><img src="./assets/logos/azure.png" alt="" loading="lazy" /><span>Azure OpenAI</span></li>
             </ul>
           </article>
           <article class="stack-group">
