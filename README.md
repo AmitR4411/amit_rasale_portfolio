@@ -28,6 +28,10 @@ The selected-work cards summarize projects and responsibilities described in Ami
 
 The supplied résumé PDF is included for public in-browser preview and download. It is the original, unredacted file, as requested.
 
+## Portfolio assistant
+
+The floating portfolio guide searches page content locally and links to matching sections. It does not call an LLM or require an API key, so answers are limited to information on this page.
+
 ## Deploy
 
 Pushes to `main` automatically publish the site through `.github/workflows/pages.yml`. The repository Pages source must be **GitHub Actions**; the deployment run publishes the live URL in its summary.
