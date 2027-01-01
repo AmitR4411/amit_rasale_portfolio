@@ -16,10 +16,16 @@ Use the browser's responsive mode at a 390px viewport, scroll through About, Wor
 
 ## Certificates
 
-The certificates section links to five Anthropic PDFs and six Udemy certificates, with previews for the Udemy certificates. The duplicate OpenAI API certificate is listed once. Certificate files remain in their original folders.
+The certificates section has provider filters, links to five Anthropic PDFs and six Udemy certificates, and local image previews. The duplicate OpenAI API certificate is listed once. Certificate files remain in their original folders.
+
+## Skills and logos
+
+Technology marks are stored locally in `assets/logos/` as PNG files, so the skills section does not depend on a third-party icon service at runtime. Most brand marks are from Simple Icons; AWS and Azure use Devicon assets. Small concept badges are used where a skill or product has no available icon in those sets. Brand names and marks remain the property of their respective owners.
+
+The selected-work cards summarize projects and responsibilities described in Amit's supplied profile materials. Contact details include a phone link because Amit requested it for the public portfolio.
 
 ## Deploy
 
 Pushes to `main` automatically publish the site through `.github/workflows/pages.yml`. The repository Pages source must be **GitHub Actions**; the deployment run publishes the live URL in its summary.
 
-The original CV and LinkedIn export are intentionally excluded from version control. The portfolio links to public contact options instead.
+The original CV and LinkedIn export are not published as downloadable portfolio content and are ignored by Git. Only the specific profile details selected for the website are shown publicly.
