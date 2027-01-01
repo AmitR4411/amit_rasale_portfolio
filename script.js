@@ -215,7 +215,7 @@ if (assistant && assistantToggle && assistantPanel && assistantForm && assistant
     appendMessage(trimmed, "user");
     const pending = appendMessage("Searching Amit’s profile…", "bot");
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 20000);
+    const timeout = window.setTimeout(() => controller.abort(), 60000);
 
     try {
       const response = await fetch(assistant.dataset.apiUrl || "/api/chat", {
