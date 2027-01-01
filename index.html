@@ -16,12 +16,21 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        }
+      }
+    </script>
     <script src="./script.js" defer></script>
+    <script type="module" src="./scene.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="page-glow page-glow--top" aria-hidden="true"></div>
     <div class="page-glow page-glow--bottom" aria-hidden="true"></div>
+    <canvas class="portfolio-scene" aria-hidden="true"></canvas>
 
     <header class="site-header">
       <nav class="nav-shell" aria-label="Main navigation">
@@ -37,6 +46,7 @@
           <a href="#expertise">Expertise</a>
           <a href="#experience">Experience</a>
           <a href="#projects">Projects</a>
+          <a href="#certificates">Certificates</a>
           <a class="nav-contact" href="#contact">Let's talk <span aria-hidden="true">↗</span></a>
         </div>
       </nav>
@@ -61,20 +71,22 @@
           </div>
         </div>
 
-        <div class="hero-visual" aria-label="Portrait of Amit Rasale">
-          <div class="visual-orbit orbit-one"></div>
-          <div class="visual-orbit orbit-two"></div>
-          <div class="portrait-card">
-            <img src="./Amit%20Rasale.jpeg" alt="Amit Rasale" />
-            <div class="portrait-caption">
-              <span class="caption-label">CURRENTLY BUILDING</span>
-              <span>AI-powered business intelligence <span class="caption-arrow">↗</span></span>
+        <div class="hero-visual" aria-label="Portrait and developer desk illustration">
+          <div class="hero-fallback">
+            <div class="visual-orbit orbit-one"></div>
+            <div class="visual-orbit orbit-two"></div>
+            <div class="portrait-card">
+              <img src="./Amit%20Rasale.jpeg" alt="Amit Rasale" />
+              <div class="portrait-caption">
+                <span class="caption-label">CURRENTLY BUILDING</span>
+                <span>AI-powered business intelligence <span class="caption-arrow">↗</span></span>
+              </div>
             </div>
+            <div class="floating-chip chip-python"><span>Py</span> Python</div>
+            <div class="floating-chip chip-genai"><span class="chip-spark">✳</span> GenAI</div>
+            <span class="visual-cross cross-one" aria-hidden="true">+</span>
+            <span class="visual-cross cross-two" aria-hidden="true">+</span>
           </div>
-          <div class="floating-chip chip-python"><span>Py</span> Python</div>
-          <div class="floating-chip chip-genai"><span class="chip-spark">✳</span> GenAI</div>
-          <span class="visual-cross cross-one" aria-hidden="true">+</span>
-          <span class="visual-cross cross-two" aria-hidden="true">+</span>
         </div>
         <a class="scroll-cue" href="#about"><span></span> SCROLL TO EXPLORE</a>
       </section>
@@ -91,7 +103,7 @@
         </div>
       </section>
 
-      <section class="content-section section-shell" id="about">
+      <section class="content-section section-shell" id="about" data-camera-stage="about">
         <div class="section-heading">
           <p class="eyebrow"><span class="section-index">01</span> A LITTLE ABOUT ME</p>
           <h2>Building for the<br /><span class="gradient-text">real world.</span></h2>
@@ -194,7 +206,7 @@
         </div>
       </section>
 
-      <section class="content-section projects-section" id="projects">
+      <section class="content-section projects-section" id="projects" data-camera-stage="work">
         <div class="section-shell">
           <div class="section-heading section-heading-wide">
             <div>
@@ -259,10 +271,73 @@
         </div>
       </section>
 
+      <section class="content-section certificates-section" id="certificates">
+        <div class="section-shell">
+          <div class="section-heading section-heading-wide">
+            <div>
+              <p class="eyebrow"><span class="section-index">05</span> CERTIFICATIONS</p>
+              <h2>Curiosity, <span class="gradient-text">put into practice.</span></h2>
+            </div>
+            <p class="heading-aside">A growing collection of learning across Claude, AI engineering, retrieval, and Python.</p>
+          </div>
+          <div class="certificate-summary" aria-label="Certificate providers">
+            <span><i class="provider-dot provider-dot--anthropic"></i> Anthropic <b>05</b></span>
+            <span><i class="provider-dot provider-dot--udemy"></i> Udemy <b>06</b></span>
+            <span class="certificate-count">11 CERTIFICATES</span>
+          </div>
+          <div class="certificate-grid">
+            <article class="certificate-card">
+              <div class="certificate-art certificate-art--anthropic" aria-hidden="true"><span class="certificate-monogram">A</span><span class="certificate-art-label">ANTHROPIC · LEARNING</span><span class="certificate-art-spark">✳</span></div>
+              <div class="certificate-info"><p class="certificate-provider">ANTHROPIC <span>FOUNDATIONS</span></p><h3>AI Fluency Framework &amp; Foundations</h3><a class="certificate-link" href="./Anthropic%20Certificate/AI%20Fluency%20Framework%20%26%20Foundations.pdf" target="_blank" rel="noreferrer">View certificate <span aria-hidden="true">↗</span></a></div>
+            </article>
+            <article class="certificate-card">
+              <div class="certificate-art certificate-art--anthropic" aria-hidden="true"><span class="certificate-monogram">A</span><span class="certificate-art-label">ANTHROPIC · BUILD</span><span class="certificate-art-spark">✳</span></div>
+              <div class="certificate-info"><p class="certificate-provider">ANTHROPIC <span>DEVELOPMENT</span></p><h3>Building with the Claude API</h3><a class="certificate-link" href="./Anthropic%20Certificate/Building%20with%20the%20Claude%20API-certificate-vtaxxgt5r8oy-1776840086.pdf" target="_blank" rel="noreferrer">View certificate <span aria-hidden="true">↗</span></a></div>
+            </article>
+            <article class="certificate-card">
+              <div class="certificate-art certificate-art--anthropic" aria-hidden="true"><span class="certificate-monogram">A</span><span class="certificate-art-label">ANTHROPIC · CODE</span><span class="certificate-art-spark">✳</span></div>
+              <div class="certificate-info"><p class="certificate-provider">ANTHROPIC <span>DEVELOPMENT</span></p><h3>Claude Code in Action</h3><a class="certificate-link" href="./Anthropic%20Certificate/Claude%20Code%20in%20Action-certificate-gocqsubenjtv-1776672343.pdf" target="_blank" rel="noreferrer">View certificate <span aria-hidden="true">↗</span></a></div>
+            </article>
+            <article class="certificate-card">
+              <div class="certificate-art certificate-art--anthropic" aria-hidden="true"><span class="certificate-monogram">A</span><span class="certificate-art-label">ANTHROPIC · AGENTS</span><span class="certificate-art-spark">✳</span></div>
+              <div class="certificate-info"><p class="certificate-provider">ANTHROPIC <span>AI AGENTS</span></p><h3>Introduction to agent skills</h3><a class="certificate-link" href="./Anthropic%20Certificate/Introduction%20to%20agent%20skills%20certificate-g4qp2itkjp8u-1776234394.pdf" target="_blank" rel="noreferrer">View certificate <span aria-hidden="true">↗</span></a></div>
+            </article>
+            <article class="certificate-card">
+              <div class="certificate-art certificate-art--anthropic" aria-hidden="true"><span class="certificate-monogram">A</span><span class="certificate-art-label">ANTHROPIC · PROTOCOL</span><span class="certificate-art-spark">✳</span></div>
+              <div class="certificate-info"><p class="certificate-provider">ANTHROPIC <span>OPEN STANDARDS</span></p><h3>Introduction to Model Context Protocol</h3><a class="certificate-link" href="./Anthropic%20Certificate/Introduction%20to%20Model%20Context%20Protocol-certificate-x6u93sqgo4hy-1776665989.pdf" target="_blank" rel="noreferrer">View certificate <span aria-hidden="true">↗</span></a></div>
+            </article>
+            <article class="certificate-card">
+              <a class="certificate-preview" href="./Udemy/Basic%20to%20Advanced-%20Retreival-Augmented%20Generation%20%28RAG%29.jpg" target="_blank" rel="noreferrer" aria-label="Open Retrieval-Augmented Generation certificate preview"><img src="./Udemy/Basic%20to%20Advanced-%20Retreival-Augmented%20Generation%20%28RAG%29.jpg" alt="Udemy certificate preview for Retrieval-Augmented Generation" loading="lazy" /><span>UDEMY</span></a>
+              <div class="certificate-info"><p class="certificate-provider certificate-provider--udemy">UDEMY <span>RETRIEVAL</span></p><h3>Basic to Advanced: Retrieval-Augmented Generation (RAG)</h3><a class="certificate-link" href="./Udemy/Basic%20to%20Advanced-%20Retreival-Augmented%20Generation%20%28RAG%29.pdf" target="_blank" rel="noreferrer">View certificate <span aria-hidden="true">↗</span></a></div>
+            </article>
+            <article class="certificate-card">
+              <a class="certificate-preview" href="./Udemy/Complete%20Generative%20AI%20Course%20RAG,%20AI%20Agents%20%26%20Deployment%20.jpg" target="_blank" rel="noreferrer" aria-label="Open Complete Generative AI Course certificate preview"><img src="./Udemy/Complete%20Generative%20AI%20Course%20RAG,%20AI%20Agents%20%26%20Deployment%20.jpg" alt="Udemy certificate preview for Complete Generative AI Course: RAG, AI Agents and Deployment" loading="lazy" /><span>UDEMY</span></a>
+              <div class="certificate-info"><p class="certificate-provider certificate-provider--udemy">UDEMY <span>GENERATIVE AI</span></p><h3>Complete Generative AI Course: RAG, AI Agents &amp; Deployment</h3><a class="certificate-link" href="./Udemy/Complete%20Generative%20AI%20Course%20RAG,%20AI%20Agents%20%26%20Deployment%20.pdf" target="_blank" rel="noreferrer">View certificate <span aria-hidden="true">↗</span></a></div>
+            </article>
+            <article class="certificate-card">
+              <a class="certificate-preview" href="./Udemy/Introduction%20to%20Generative%20Al%20and%20LLMs.jpg" target="_blank" rel="noreferrer" aria-label="Open Introduction to Generative AI and LLMs certificate preview"><img src="./Udemy/Introduction%20to%20Generative%20Al%20and%20LLMs.jpg" alt="Udemy certificate preview for Introduction to Generative AI and LLMs" loading="lazy" /><span>UDEMY</span></a>
+              <div class="certificate-info"><p class="certificate-provider certificate-provider--udemy">UDEMY <span>GENERATIVE AI</span></p><h3>Introduction to Generative AI and LLMs</h3><a class="certificate-link" href="./Udemy/Introduction%20to%20Generative%20Al%20and%20LLMs.pdf" target="_blank" rel="noreferrer">View certificate <span aria-hidden="true">↗</span></a></div>
+            </article>
+            <article class="certificate-card">
+              <a class="certificate-preview" href="./Udemy/Introduction%20to%20OpenAI%20API%20%26%20ChatGPT%20API%20for%20Developers.jpg" target="_blank" rel="noreferrer" aria-label="Open OpenAI API and ChatGPT API certificate preview"><img src="./Udemy/Introduction%20to%20OpenAI%20API%20%26%20ChatGPT%20API%20for%20Developers.jpg" alt="Udemy certificate preview for Introduction to OpenAI API and ChatGPT API for Developers" loading="lazy" /><span>UDEMY</span></a>
+              <div class="certificate-info"><p class="certificate-provider certificate-provider--udemy">UDEMY <span>API DEVELOPMENT</span></p><h3>Introduction to OpenAI API &amp; ChatGPT API for Developers</h3><a class="certificate-link" href="./Udemy/Introduction%20to%20OpenAI%20API%20%26%20ChatGPT%20API%20for%20Developers.pdf" target="_blank" rel="noreferrer">View certificate <span aria-hidden="true">↗</span></a></div>
+            </article>
+            <article class="certificate-card">
+              <a class="certificate-preview" href="./Udemy/Python%20Data%20Structures%20%26%20Algorithms%20%2B%20LEETCODE%20Exercises.jpg" target="_blank" rel="noreferrer" aria-label="Open Python Data Structures and Algorithms certificate preview"><img src="./Udemy/Python%20Data%20Structures%20%26%20Algorithms%20%2B%20LEETCODE%20Exercises.jpg" alt="Udemy certificate preview for Python Data Structures and Algorithms with LeetCode Exercises" loading="lazy" /><span>UDEMY</span></a>
+              <div class="certificate-info"><p class="certificate-provider certificate-provider--udemy">UDEMY <span>PYTHON</span></p><h3>Python Data Structures &amp; Algorithms + LeetCode Exercises</h3><a class="certificate-link" href="./Udemy/Python%20Data%20Structures%20%26%20Algorithms%20%2B%20LEETCODE%20Exercises.pdf" target="_blank" rel="noreferrer">View certificate <span aria-hidden="true">↗</span></a></div>
+            </article>
+            <article class="certificate-card">
+              <a class="certificate-preview" href="./Udemy/Ultimate%20RAG%20Bootcamp%20Using%20Langchain,LangGraph%20%26%20Langsmith.jpg" target="_blank" rel="noreferrer" aria-label="Open Ultimate RAG Bootcamp certificate preview"><img src="./Udemy/Ultimate%20RAG%20Bootcamp%20Using%20Langchain,LangGraph%20%26%20Langsmith.jpg" alt="Udemy certificate preview for Ultimate RAG Bootcamp using LangChain, LangGraph and LangSmith" loading="lazy" /><span>UDEMY</span></a>
+              <div class="certificate-info"><p class="certificate-provider certificate-provider--udemy">UDEMY <span>RAG ENGINEERING</span></p><h3>Ultimate RAG Bootcamp: LangChain, LangGraph &amp; LangSmith</h3><a class="certificate-link" href="./Udemy/Ultimate%20RAG%20Bootcamp%20Using%20Langchain,LangGraph%20%26%20Langsmith.pdf" target="_blank" rel="noreferrer">View certificate <span aria-hidden="true">↗</span></a></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section class="content-section section-shell stack-section">
         <div class="section-heading section-heading-wide">
           <div>
-            <p class="eyebrow"><span class="section-index">05</span> MY TOOLKIT</p>
+            <p class="eyebrow"><span class="section-index">06</span> MY TOOLKIT</p>
             <h2>Good tools.<br /><span class="gradient-text">Better outcomes.</span></h2>
           </div>
           <p class="heading-aside">The right tool for the job — and a willingness to learn the next one.</p>
@@ -275,10 +350,10 @@
         </div>
       </section>
 
-      <section class="contact-section section-shell" id="contact">
+      <section class="contact-section section-shell" id="contact" data-camera-stage="contact">
         <div class="contact-card">
           <div class="contact-copy">
-            <p class="eyebrow"><span class="section-index">06</span> YOUR NEXT BIG IDEA?</p>
+            <p class="eyebrow"><span class="section-index">07</span> YOUR NEXT BIG IDEA?</p>
             <h2>Let’s make<br /><span class="gradient-text">it happen.</span></h2>
             <p>Have a product to build, a challenge to untangle, or a team looking for an engineer? I’d love to hear from you.</p>
             <a class="button button-primary" href="mailto:amitrasale4411@gmail.com">Start a conversation <span aria-hidden="true">↗</span></a>
