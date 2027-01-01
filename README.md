@@ -8,6 +8,6 @@ Open `index.html` in a browser. The site is built with plain HTML, CSS, and Java
 
 ## Deploy
 
-The `main` branch is published to GitHub Pages by `.github/workflows/pages.yml`. In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**.
+Pushes to `main` automatically publish the site through `.github/workflows/pages.yml`. The repository Pages source must be **GitHub Actions**; the deployment run publishes the live URL in its summary.
 
 The original CV and LinkedIn export are intentionally excluded from version control. The portfolio links to public contact options instead.
