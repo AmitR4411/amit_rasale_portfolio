@@ -16,7 +16,7 @@ Use the browser's responsive mode at a 390px viewport, scroll through About, Wor
 
 ## Certificates
 
-The certificates section has expandable provider filters, links to five Anthropic PDFs and six Udemy certificates, and local image previews. The duplicate OpenAI API certificate is listed once. Certificate files remain in their original folders.
+The certificates section displays all certificates by default and has provider filters for five Anthropic PDFs and six Udemy certificates, with local image previews. The duplicate OpenAI API certificate is listed once. Certificate files remain in their original folders.
 
 ## Skills and logos
 

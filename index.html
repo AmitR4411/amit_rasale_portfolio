@@ -305,10 +305,10 @@
             <p class="heading-aside">A growing collection of learning across Claude, AI engineering, retrieval, and Python.</p>
           </div>
           <div class="certificate-summary" aria-label="Filter certificates by provider">
-            <button class="certificate-filter" type="button" data-certificate-filter="anthropic" aria-expanded="false" aria-controls="certificate-grid"><i class="provider-dot provider-dot--anthropic" aria-hidden="true"></i> Anthropic <b>05</b></button>
-            <button class="certificate-filter" type="button" data-certificate-filter="udemy" aria-expanded="false" aria-controls="certificate-grid"><i class="provider-dot provider-dot--udemy" aria-hidden="true"></i> Udemy <b>06</b></button>
-            <button class="certificate-filter" type="button" data-certificate-filter="all" aria-expanded="false" aria-controls="certificate-grid">All <b>11</b></button>
-            <span class="certificate-count" data-certificate-count aria-live="polite">Select a provider to view certificates</span>
+            <button class="certificate-filter" type="button" data-certificate-filter="anthropic" aria-pressed="false" aria-controls="certificate-grid"><i class="provider-dot provider-dot--anthropic" aria-hidden="true"></i> Anthropic <b>05</b></button>
+            <button class="certificate-filter" type="button" data-certificate-filter="udemy" aria-pressed="false" aria-controls="certificate-grid"><i class="provider-dot provider-dot--udemy" aria-hidden="true"></i> Udemy <b>06</b></button>
+            <button class="certificate-filter" type="button" data-certificate-filter="all" aria-pressed="true" aria-controls="certificate-grid">All <b>11</b></button>
+            <span class="certificate-count" data-certificate-count aria-live="polite">11 certificates</span>
           </div>
           <div class="certificate-grid" id="certificate-grid">
             <article class="certificate-card" data-provider="anthropic">
@@ -405,36 +405,34 @@
               <li class="stack-item"><img src="./assets/logos/postgresql.png" alt="" loading="lazy" /><span>PostgreSQL</span></li>
               <li class="stack-item"><img src="./assets/logos/mysql.png" alt="" loading="lazy" /><span>MySQL</span></li>
               <li class="stack-item"><img src="./assets/logos/mongodb.png" alt="" loading="lazy" /><span>MongoDB</span></li>
-              <li class="stack-item"><img src="./assets/logos/postgresql.png" alt="" loading="lazy" /><span>pgvector</span></li>
+              <li class="stack-item"><img src="./assets/logos/vector-search.png" alt="" loading="lazy" /><span>pgvector</span></li>
               <li class="stack-item"><img src="./assets/logos/pinecone.png" alt="" loading="lazy" /><span>Pinecone</span></li>
               <li class="stack-item"><img src="./assets/logos/qdrant.png" alt="" loading="lazy" /><span>Qdrant</span></li>
-              <li class="stack-item"><img src="./assets/logos/vector-search.png" alt="" loading="lazy" /><span>Vector DBs</span></li>
             </ul>
           </article>
           <article class="stack-group">
             <h3 class="stack-label">CLOUD &amp; DELIVERY</h3>
             <ul class="stack-items">
-              <li class="stack-item"><img src="./assets/logos/aws.png" alt="" loading="lazy" /><span>AWS</span></li>
               <li class="stack-item"><img src="./assets/logos/docker.png" alt="" loading="lazy" /><span>Docker</span></li>
               <li class="stack-item"><img src="./assets/logos/jenkins.png" alt="" loading="lazy" /><span>Jenkins</span></li>
               <li class="stack-item"><img src="./assets/logos/git.png" alt="" loading="lazy" /><span>Git</span></li>
             </ul>
           </article>
           <article class="stack-group">
-            <h3 class="stack-label">AWS SERVICES</h3>
+            <h3 class="stack-label stack-label--logo"><img class="stack-label-icon" src="./assets/logos/aws.png" alt="" loading="lazy" /> AWS SERVICES</h3>
             <ul class="stack-items">
-              <li class="stack-item"><img src="./assets/logos/aws.png" alt="" loading="lazy" /><span>EC2</span></li>
-              <li class="stack-item"><img src="./assets/logos/aws.png" alt="" loading="lazy" /><span>S3</span></li>
-              <li class="stack-item"><img src="./assets/logos/aws.png" alt="" loading="lazy" /><span>IAM</span></li>
-              <li class="stack-item"><img src="./assets/logos/aws.png" alt="" loading="lazy" /><span>Lambda</span></li>
-              <li class="stack-item"><img src="./assets/logos/aws.png" alt="" loading="lazy" /><span>CloudWatch</span></li>
+              <li class="stack-item stack-item--text"><span>EC2</span></li>
+              <li class="stack-item stack-item--text"><span>S3</span></li>
+              <li class="stack-item stack-item--text"><span>IAM</span></li>
+              <li class="stack-item stack-item--text"><span>Lambda</span></li>
+              <li class="stack-item stack-item--text"><span>CloudWatch</span></li>
             </ul>
           </article>
           <article class="stack-group">
-            <h3 class="stack-label">AZURE AI</h3>
+            <h3 class="stack-label stack-label--logo"><img class="stack-label-icon" src="./assets/logos/azure.png" alt="" loading="lazy" /> AZURE AI</h3>
             <ul class="stack-items">
-              <li class="stack-item"><img src="./assets/logos/azure.png" alt="" loading="lazy" /><span>Azure AI Search</span></li>
-              <li class="stack-item"><img src="./assets/logos/azure.png" alt="" loading="lazy" /><span>Azure OpenAI</span></li>
+              <li class="stack-item stack-item--text"><span>Azure AI Search</span></li>
+              <li class="stack-item stack-item--text"><span>Azure OpenAI</span></li>
             </ul>
           </article>
           <article class="stack-group">
@@ -445,8 +443,7 @@
               <li class="stack-item"><img src="./assets/logos/coda.png" alt="" loading="lazy" /><span>Coda AI</span></li>
               <li class="stack-item"><img src="./assets/logos/cursor.png" alt="" loading="lazy" /><span>Cursor</span></li>
               <li class="stack-item"><img src="./assets/logos/anthropic.png" alt="" loading="lazy" /><span>Claude Code</span></li>
-              <li class="stack-item"><img src="./assets/logos/openai.png" alt="" loading="lazy" /><span>OpenAI</span></li>
-              <li class="stack-item"><img src="./assets/logos/openai.png" alt="" loading="lazy" /><span>ChatGPT</span></li>
+              <li class="stack-item"><img src="./assets/logos/openai.png" alt="" loading="lazy" /><span>OpenAI / ChatGPT</span></li>
             </ul>
           </article>
           <article class="stack-group">
