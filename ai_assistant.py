@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import asyncio
+import difflib
 import json
 import logging
 import math
@@ -93,26 +94,32 @@ _STOP_WORDS = {
 }
 _QUERY_SYNONYMS = {
     "about": {"about", "bio", "background", "profile", "introduction", "who"},
-    "contact": {"contact", "reach", "email", "phone", "mobile", "call"},
-    "experience": {"experience", "career", "employment", "job", "company", "employer", "work", "worked"},
-    "project": {"project", "portfolio", "built", "build", "developed", "product", "done"},
-    "skill": {"skill", "skills", "tool", "tools", "technology", "technologies", "stack", "framework"},
+    "contact": {"contact", "reach", "email", "mail", "phone", "mobile", "call", "location", "located", "based", "city", "country"},
+    "experience": {"experience", "career", "employment", "job", "role", "position", "company", "employer", "work", "worked", "working"},
+    "project": {"project", "portfolio", "built", "build", "developed", "product", "solution", "application", "app", "done"},
+    "skill": {"skill", "skills", "capability", "tool", "tools", "technology", "technologies", "stack", "framework", "language", "programming", "database", "cloud", "backend", "frontend", "model"},
     "certificate": {"certificate", "certificates", "certification", "certifications", "course", "courses"},
-    "education": {"education", "degree", "university", "college", "study", "studied"},
+    "education": {"education", "degree", "university", "college", "school", "study", "studied"},
     "resume": {"resume", "résumé", "cv", "download", "preview"},
-    "location": {"location", "located", "based", "city", "country"},
-    "achievement": {"achievement", "achievements", "impact", "result", "results", "metric", "metrics"},
+    "achievement": {"achievement", "achievements", "impact", "result", "results", "outcome", "outcomes", "metric", "metrics"},
     "ai": {"ai", "genai", "generative", "llm", "rag", "agent"},
 }
 _SECTION_INTENTS = {
     "about": {"who", "about", "bio", "background", "profile"},
-    "contact": {"contact", "reach", "email", "phone", "mobile", "call"},
-    "experience": {"experience", "career", "employment", "job", "company", "employer", "worked"},
-    "projects": {"project", "portfolio", "built", "developed", "done"},
-    "toolkit": {"skill", "skills", "tool", "tools", "technology", "technologies", "stack"},
+    "contact": {"contact", "reach", "email", "mail", "phone", "mobile", "call", "location", "located", "based", "city", "country"},
+    "experience": {"experience", "career", "employment", "job", "role", "position", "company", "employer", "worked", "working"},
+    "projects": {"project", "portfolio", "built", "developed", "solution", "application", "app", "done", "achievement", "impact", "outcome"},
+    "toolkit": {"skill", "capability", "tool", "technology", "stack", "framework", "language", "programming", "database", "cloud", "backend", "frontend", "model"},
     "certificates": {"certificate", "certificates", "certification", "certifications", "course", "courses"},
     "home": {"resume", "résumé", "cv", "download", "preview"},
     "expertise": {"ai", "genai", "generative", "llm", "rag", "agent"},
+}
+_BROAD_QUERY_PATTERN = re.compile(
+    r"\b(everything|overview|summary|summarize|full profile|all available details)\b",
+    re.IGNORECASE,
+)
+_BROAD_SECTIONS = {
+    "about", "expertise", "experience", "projects", "toolkit", "certificates",
 }
 
 
@@ -181,28 +188,73 @@ class ProfileSearchIndex:
     def __init__(self, documents: list[Document]) -> None:
         self.documents = documents
         self.term_counts = [Counter(_tokens(document.page_content)) for document in documents]
+        self.title_counts = [
+            Counter(_tokens(
+                f"{document.metadata.get('section_title', '')} "
+                f"{document.metadata.get('section_id', '')}"
+            ))
+            for document in documents
+        ]
         self.lengths = [sum(counts.values()) for counts in self.term_counts]
         self.average_length = sum(self.lengths) / max(len(self.lengths), 1)
         self.document_frequency: Counter[str] = Counter()
-        for counts in self.term_counts:
-            self.document_frequency.update(counts.keys())
+        self.normalized_texts: list[str] = []
+        for document, counts, title_counts in zip(
+            documents, self.term_counts, self.title_counts, strict=True
+        ):
+            self.document_frequency.update(counts.keys() | title_counts.keys())
+            self.normalized_texts.append(" ".join(_tokens(
+                f"{document.metadata.get('section_title', '')} {document.page_content}"
+            )))
+        self.vocabulary = set(self.document_frequency)
 
     def search(self, query: str, limit: int = 5) -> list[Document]:
-        terms = _expanded_query_terms(query)
+        original_terms = set(_tokens(query))
+        expanded_terms = _expanded_query_terms(query)
+        weighted_terms = {term: 1.0 for term in original_terms}
+        weighted_terms.update({
+            term: max(weighted_terms.get(term, 0), 0.35)
+            for term in expanded_terms
+        })
+        for term in tuple(weighted_terms):
+            if len(term) < 5 or term in self.vocabulary:
+                continue
+            close_matches = difflib.get_close_matches(
+                term, self.vocabulary, n=1, cutoff=0.82
+            )
+            if close_matches:
+                weighted_terms[close_matches[0]] = max(
+                    weighted_terms.get(close_matches[0], 0), 0.45
+                )
+
         intent_sections = _query_section_intents(query)
-        if not terms and not intent_sections:
+        broad_query = bool(_BROAD_QUERY_PATTERN.search(query))
+        broad_sections = (
+            _BROAD_SECTIONS
+            if broad_query and (
+                not intent_sections or "about" in intent_sections
+            )
+            else set()
+        )
+        if not weighted_terms and not intent_sections and not broad_sections:
             return []
 
         normalized_query = " ".join(_tokens(query))
         ranked: list[tuple[float, Document]] = []
         total_documents = len(self.documents)
-        for document, counts, length in zip(
-            self.documents, self.term_counts, self.lengths, strict=True
+        for document, counts, title_counts, length, normalized_text in zip(
+            self.documents,
+            self.term_counts,
+            self.title_counts,
+            self.lengths,
+            self.normalized_texts,
+            strict=True,
         ):
             score = 0.0
-            title_terms = set(_tokens(document.metadata.get("section_title", "")))
-            for term in terms:
-                frequency = counts.get(term, 0)
+            for term, query_weight in weighted_terms.items():
+                body_frequency = counts.get(term, 0)
+                title_frequency = title_counts.get(term, 0)
+                frequency = body_frequency + 2.5 * title_frequency
                 if not frequency:
                     continue
                 frequency_in_documents = self.document_frequency[term]
@@ -213,15 +265,21 @@ class ProfileSearchIndex:
                 length_normalization = frequency + 1.2 * (
                     0.25 + 0.75 * length / max(self.average_length, 1)
                 )
-                score += inverse_frequency * (frequency * 2.2) / length_normalization
-                if term in title_terms:
-                    score += inverse_frequency * 1.5
+                score += (
+                    inverse_frequency * (frequency * 2.2) / length_normalization
+                    * query_weight
+                )
+                if title_frequency:
+                    score += inverse_frequency * 2.0 * query_weight
 
             section_id = document.metadata.get("section_id", "")
             if section_id in intent_sections:
                 score += 10.0
+            if section_id in broad_sections or (
+                broad_sections and document.metadata.get("source") == "amitinfo.md"
+            ):
+                score += 2.5
 
-            normalized_text = " ".join(_tokens(document.page_content))
             if normalized_query and len(normalized_query) > 5 and normalized_query in normalized_text:
                 score += 2.0
             if score > 0:
@@ -323,6 +381,32 @@ def _documents_from_html(html: str, source_url: str) -> list[Document]:
 
 
 def _documents_from_markdown(markdown: str) -> list[Document]:
+    heading_pattern = re.compile(r"^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$")
+    if not any(heading_pattern.match(line) for line in markdown.splitlines()):
+        paragraphs = [
+            paragraph.strip()
+            for paragraph in re.split(r"\n\s*\n+", markdown)
+            if paragraph.strip()
+        ]
+        documents = []
+        for index, paragraph in enumerate(paragraphs, start=1):
+            first_line = paragraph.splitlines()[0].strip()
+            label = re.match(
+                r"^(?:\*\*)?([A-Za-z][A-Za-z /&()+.-]{1,55}):(?:\*\*)?(?:\s|$)",
+                first_line,
+            )
+            title = label.group(1).strip() if label else f"Profile note {index}"
+            section_slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+            documents.append(Document(
+                page_content=paragraph,
+                metadata={
+                    "source": "amitinfo.md",
+                    "section_title": title,
+                    "section_id": f"profile-{index}-{section_slug}",
+                },
+            ))
+        return documents
+
     documents: list[Document] = []
     current_title = "Amit profile notes"
     current_lines: list[str] = []
@@ -341,7 +425,7 @@ def _documents_from_markdown(markdown: str) -> list[Document]:
             ))
 
     for line in markdown.splitlines():
-        heading = re.match(r"^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$", line)
+        heading = heading_pattern.match(line)
         if heading:
             save_section()
             current_title = heading.group(1).strip()

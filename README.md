@@ -30,9 +30,25 @@ The supplied résumé PDF is included for public in-browser preview and download
 
 ## Portfolio assistant
 
-The floating portfolio guide calls the Python API for grounded AI answers and source links. If the API is unavailable, the browser falls back to local portfolio search. The backend fetches `PORTFOLIO_URL` (falling back to the local `index.html`), reads `amitinfo.md`, indexes both with local BM25 retrieval, and exposes the retrieval function as an MCP tool used by the LangGraph flow.
+The floating portfolio guide calls the Python API for grounded answers and source links; if the API is offline, the browser searches the page. Retrieval combines BM25 ranking, section/title boosts, typo-tolerant matching, and profile notes split into searchable paragraphs. The same retriever feeds the MCP tool and LangGraph answer flow. The backend fetches `PORTFOLIO_URL` and falls back to the local `index.html` if the site is unavailable.
 
-Install `requirements-ai.txt`, provide `amitinfo.md` beside `ai_assistant.py` (or set `AMIT_INFO_PATH`), then run `python ai_assistant.py` (local URL: `http://127.0.0.1:8010`). An API key is optional: automatic selection prefers the largest installed non-embedding Ollama chat model, then detects configured provider keys (OpenAI, Anthropic, Google Gemini, Cohere, Groq, OpenRouter, DeepSeek, Mistral, Together, Fireworks, NVIDIA, xAI, Perplexity, Cerebras, and Azure OpenAI), then runs citation-linked, extractive local search without an LLM. Set `AI_PROVIDER` to force a provider or `offline`; `OLLAMA_MODEL` selects an installed Ollama model. The default OpenAI model is `gpt-4o-mini`; use provider-specific `*_MODEL` environment variables to override provider defaults. `AI_API_KEY` plus `AI_BASE_URL` supports other OpenAI-compatible endpoints. `amitinfo.md` is git-ignored; upload it separately to a hosted backend. In provider mode, the profile and retrieved excerpts are sent to the configured model provider; use only public professional information. Never put API keys in the page or repository. GitHub Pages cannot host the Python API: run this service separately and set the widget's `data-api-url` to its `/api/chat` URL. Configure `ALLOWED_ORIGINS` for the public portfolio origin.
+### Start locally on Windows
+
+From the portfolio folder in PowerShell:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r .\requirements-ai.txt
+$env:AMIT_INFO_PATH = "$PWD\amitinfo.md"
+$env:AI_PROVIDER = "auto"
+.\.venv\Scripts\python.exe .\ai_assistant.py
+```
+
+Keep `amitinfo.md` beside `ai_assistant.py`; it is git-ignored. The final command starts the local site and API; open `http://127.0.0.1:8010` only when you want to test it locally. To stop the server, press **Ctrl+C** in that PowerShell window.
+
+No API key is needed for local search. In automatic mode, the backend prefers an available Ollama chat model, then checks provider keys (OpenAI, Anthropic, Gemini, Cohere, Groq, OpenRouter, DeepSeek, Mistral, Together, Fireworks, NVIDIA, xAI, Perplexity, Cerebras, or Azure OpenAI), and otherwise uses extractive BM25 answers. For Ollama, start Ollama and install a chat model first; `OLLAMA_MODEL` can select an installed model. Set `AI_PROVIDER=offline` to force no-network retrieval. Provider keys belong only in the backend environment, never in the browser or repository. Provider mode sends profile text and retrieved excerpts to the selected provider, so keep `amitinfo.md` to public professional details.
+
+GitHub Pages cannot host Python. For a public AI chat, host this API separately, set the widget's `data-api-url` to the hosted `/api/chat` endpoint, and configure `ALLOWED_ORIGINS` for the portfolio origin.
 
 ## Deploy
 
