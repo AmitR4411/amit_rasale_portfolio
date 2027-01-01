@@ -281,6 +281,14 @@ h1, h2, h3, p { margin-top: 0; }
 .site-footer { min-height: 92px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); color: #9096ac; font-size: 11px; }
 .site-footer .brand { color: #d6d7e5; font-size: 12px; }.site-footer .brand-mark { width: 29px; height: 29px; font-size: 9px; }
 .site-footer p { margin: 0; font-family: var(--mono); font-size: 11px; }
+.analytics-settings { padding: 0; border: 0; background: transparent; color: #c1a0ff; font: inherit; text-decoration: underline; cursor: pointer; }
+.analytics-consent[hidden] { display: none; }
+.analytics-consent { position: fixed; z-index: 40; bottom: 20px; left: 20px; width: min(460px, calc(100vw - 40px)); padding: 17px 19px; border: 1px solid rgba(167, 174, 218, .24); border-radius: 12px; background: rgba(11, 14, 30, .98); box-shadow: 0 16px 55px rgba(0, 0, 0, .48); color: #e8e9f4; }
+.analytics-consent h2 { margin: 0 0 7px; font-size: 15px; }
+.analytics-consent p { margin: 0 0 12px; color: #b7bdd1; font-size: 12px; line-height: 1.6; }
+.analytics-consent div { display: flex; flex-wrap: wrap; gap: 8px; }
+.analytics-consent button { min-height: 36px; padding: 7px 11px; border: 1px solid rgba(167, 174, 218, .22); border-radius: 7px; background: rgba(255, 255, 255, .04); color: #e8e9f4; font-size: 11px; cursor: pointer; }
+.analytics-consent button:first-child { border-color: transparent; background: linear-gradient(100deg, #9862f2, #6e7dff); color: #fff; font-weight: 700; }
 
 @media (max-width: 850px) {
   .section-shell, .nav-shell, .signal-inner { width: min(100% - 44px, var(--max-width)); }

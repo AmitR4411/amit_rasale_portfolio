@@ -432,3 +432,70 @@ if (assistant && assistantToggle && assistantPanel && assistantForm && assistant
     if (event.key === "Escape" && !assistantPanel.hidden) setAssistantOpen(false);
   });
 }
+
+const analyticsRoot = document.querySelector("[data-analytics-api-url]");
+const analyticsConsentNotice = document.querySelector("#analytics-consent");
+const analyticsConsentKey = "portfolio-aggregate-analytics-consent";
+
+if (analyticsRoot && analyticsConsentNotice) {
+  let analyticsConsent = null;
+  try {
+    analyticsConsent = window.localStorage.getItem(analyticsConsentKey);
+  } catch (error) {
+    console.info("Analytics consent could not be read from local storage.", error);
+  }
+
+  function recordAggregateEvent(eventType, target) {
+    const endpoint = analyticsRoot.dataset.analyticsApiUrl;
+    if (analyticsConsent !== "accepted" || !endpoint) return;
+
+    const configuredEndpoint = new URL(endpoint, window.location.href);
+    const assistantEndpoint = new URL(
+      analyticsRoot.dataset.apiUrl || endpoint,
+      window.location.href,
+    );
+    const analyticsEndpoint = endpoint.startsWith("/") && assistantEndpoint.origin !== window.location.origin
+      ? new URL(endpoint, assistantEndpoint)
+      : configuredEndpoint;
+
+    fetch(analyticsEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event_type: eventType, target }),
+      keepalive: true,
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Analytics endpoint returned HTTP ${response.status}.`);
+      })
+      .catch((error) => console.info("Aggregate analytics could not be sent.", error));
+  }
+
+  function chooseAnalyticsConsent(choice) {
+    analyticsConsent = choice;
+    try {
+      window.localStorage.setItem(analyticsConsentKey, choice);
+    } catch (error) {
+      console.info("Analytics consent could not be saved in local storage.", error);
+    }
+    analyticsConsentNotice.hidden = true;
+    if (choice === "accepted") recordAggregateEvent("page_view", "portfolio");
+  }
+
+  analyticsConsentNotice.hidden = analyticsConsent === "accepted" || analyticsConsent === "declined";
+  if (analyticsConsent === "accepted") recordAggregateEvent("page_view", "portfolio");
+
+  document.querySelector("#analytics-accept")?.addEventListener("click", () => {
+    chooseAnalyticsConsent("accepted");
+  });
+  document.querySelector("#analytics-decline")?.addEventListener("click", () => {
+    chooseAnalyticsConsent("declined");
+  });
+  document.querySelector("#analytics-settings")?.addEventListener("click", () => {
+    analyticsConsentNotice.hidden = false;
+  });
+  document.addEventListener("click", (event) => {
+    const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+    const target = link?.getAttribute("href")?.slice(1);
+    if (target && document.getElementById(target)) recordAggregateEvent("section_click", target);
+  });
+}

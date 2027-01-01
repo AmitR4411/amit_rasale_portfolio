@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#070914" />
+    <title>Private aggregate analytics — Amit Rasale</title>
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #070914; color: #eef0fb; }
+      * { box-sizing: border-box; }
+      body { max-width: 1000px; margin: 0 auto; padding: 32px 20px 60px; }
+      a { color: #c1a0ff; }
+      h1 { margin-bottom: 8px; font-size: clamp(26px, 5vw, 38px); }
+      h2 { margin: 28px 0 12px; font-size: 19px; }
+      p, label { color: #b7bdd1; line-height: 1.65; }
+      .panel { padding: 20px; border: 1px solid #282d45; border-radius: 12px; background: #101429; }
+      .form-grid, .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      label { display: grid; gap: 6px; font-size: 13px; }
+      input { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #343953; border-radius: 7px; background: #090d1d; color: #f3f4fc; }
+      input:focus-visible, button:focus-visible { outline: 2px solid #b18bff; outline-offset: 2px; }
+      button { min-height: 42px; margin-top: 15px; padding: 9px 14px; border: 0; border-radius: 7px; background: #8159df; color: white; font-weight: 700; cursor: pointer; }
+      button:disabled { opacity: .65; cursor: wait; }
+      .status { min-height: 24px; margin: 10px 0 0; }
+      .stats { margin-top: 20px; }
+      .stat { padding: 17px; border: 1px solid #282d45; border-radius: 10px; background: #101429; }
+      .stat span { display: block; color: #a7aec4; font-size: 12px; }
+      .stat strong { display: block; margin-top: 5px; font-size: 27px; }
+      .table-wrap { overflow-x: auto; border: 1px solid #282d45; border-radius: 9px; }
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th, td { padding: 11px 13px; border-bottom: 1px solid #282d45; }
+      th { color: #c3b0ff; font-size: 12px; }
+      td { color: #e0e2ef; font-size: 13px; }
+      tbody tr:last-child td { border-bottom: 0; }
+      .privacy { margin-top: 26px; padding: 14px 16px; border-left: 3px solid #9873ef; background: #101429; font-size: 13px; }
+      @media (max-width: 620px) {
+        body { padding-inline: 14px; }
+        .form-grid, .stats { grid-template-columns: 1fr; }
+        .panel { padding: 15px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="./index.html">← Portfolio</a>
+      <h1>Aggregate analytics</h1>
+      <p>Daily totals only. This dashboard does not show individual visitors, IP addresses, chat text, or per-person histories.</p>
+
+      <form class="panel" id="analytics-login">
+        <div class="form-grid">
+          <label for="api-origin">Private analytics API origin
+            <input id="api-origin" name="api-origin" type="url" inputmode="url" autocomplete="url" placeholder="https://your-api.example.com" required />
+          </label>
+          <label for="admin-token">Admin token
+            <input id="admin-token" name="admin-token" type="password" autocomplete="off" required />
+          </label>
+        </div>
+        <button id="load-report" type="submit">Load 30-day report</button>
+        <p class="status" id="analytics-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <section id="report" hidden aria-labelledby="report-title">
+        <h2 id="report-title">Last 30 days</h2>
+        <div class="stats">
+          <div class="stat"><span>Page views</span><strong id="total-page-views">0</strong></div>
+          <div class="stat"><span>Section-link clicks</span><strong id="total-section-clicks">0</strong></div>
+        </div>
+
+        <h2>Daily totals</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">UTC date</th><th scope="col">Page views</th><th scope="col">Section clicks</th></tr></thead>
+            <tbody id="daily-rows"></tbody>
+          </table>
+        </div>
+
+        <h2>Section clicks</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Portfolio section</th><th scope="col">Clicks</th></tr></thead>
+            <tbody id="section-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="privacy">The API stores counters by UTC day for at most 90 days. No visitor IDs, raw IP addresses, individual click records, referrers, or chat messages are collected. Configure a persistent private database path on the API host; never commit it or the admin token.</p>
+    </main>
+    <script>
+      const loginForm = document.querySelector("#analytics-login");
+      const statusMessage = document.querySelector("#analytics-status");
+      const loadButton = document.querySelector("#load-report");
+      const report = document.querySelector("#report");
+
+      function addCell(row, value, header = false) {
+        const cell = document.createElement(header ? "th" : "td");
+        cell.textContent = String(value);
+        if (header) cell.scope = "row";
+        row.append(cell);
+      }
+
+      function appendRows(body, entries, values) {
+        body.replaceChildren();
+        entries.forEach((entry) => {
+          const row = document.createElement("tr");
+          values(entry).forEach((value, index) => addCell(row, value, index === 0));
+          body.append(row);
+        });
+      }
+
+      loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const apiOrigin = new URL(document.querySelector("#api-origin").value.trim());
+        const isLocalHost = ["localhost", "127.0.0.1", "[::1]"].includes(apiOrigin.hostname);
+        if (apiOrigin.protocol !== "https:" && !(isLocalHost && apiOrigin.protocol === "http:")) {
+          statusMessage.textContent = "Use HTTPS for the analytics API (HTTP is allowed only on localhost).";
+          return;
+        }
+
+        const token = document.querySelector("#admin-token").value;
+        loadButton.disabled = true;
+        statusMessage.textContent = "Loading protected aggregate totals…";
+        report.hidden = true;
+        try {
+          const response = await fetch(new URL("/api/analytics/summary", apiOrigin), {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          });
+          if (!response.ok) throw new Error(`Analytics API returned HTTP ${response.status}.`);
+          const data = await response.json();
+          document.querySelector("#total-page-views").textContent = String(data.total_page_views);
+          document.querySelector("#total-section-clicks").textContent = String(data.total_section_clicks);
+          appendRows(
+            document.querySelector("#daily-rows"),
+            data.daily,
+            (row) => [row.day, row.page_views, row.section_clicks],
+          );
+          appendRows(
+            document.querySelector("#section-rows"),
+            data.sections,
+            (row) => [row.target, row.clicks],
+          );
+          report.hidden = false;
+          statusMessage.textContent = `Showing ${data.start_date} through ${data.end_date} (UTC).`;
+        } catch (error) {
+          statusMessage.textContent = error instanceof Error ? error.message : "Could not load analytics.";
+        } finally {
+          loadButton.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

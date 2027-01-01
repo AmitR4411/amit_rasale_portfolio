@@ -3,3 +3,4 @@ linedin.md
 .venv/
 __pycache__/
 amitinfo.md
+portfolio_analytics.sqlite3*

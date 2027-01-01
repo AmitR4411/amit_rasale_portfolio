@@ -50,6 +50,19 @@ No API key is needed for local search. In automatic mode, the backend prefers an
 
 GitHub Pages cannot host Python. For a public AI chat, host this API separately, set the widget's `data-api-url` to the hosted `/api/chat` endpoint, and configure `ALLOWED_ORIGINS` for the portfolio origin.
 
+### Privacy-preserving analytics
+
+The site asks visitors before sending analytics. If they opt in, it records only daily page-view totals and internal section-link click totals. It does not create visitor IDs or store IP addresses, individual click histories, referrers, or chat messages. The SQLite `daily_analytics` table contains only `day`, `event_type`, `target`, and `event_count`; rows older than 90 days are removed. The public endpoint accepts only the fixed event and section allowlists. Because this write-only endpoint is public, apply provider-side rate limits to `/api/analytics/event`; automated traffic can otherwise inflate aggregate counts.
+
+The private dashboard is `analytics.html`. It requires an `ANALYTICS_ADMIN_TOKEN` and shows aggregate totals for the last 30 days; the token is entered at the dashboard and is never embedded in the site or saved by its page. Generate a token and choose a persistent database path before starting the API:
+
+```powershell
+$env:ANALYTICS_ADMIN_TOKEN = (.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))")
+$env:ANALYTICS_DB_PATH = "$env:LOCALAPPDATA\AmitPortfolio\portfolio_analytics.sqlite3"
+```
+
+The API creates the database directory automatically. Keep the token and database out of Git; the local database filename is ignored. On a hosted API, use a persistent private volume for `ANALYTICS_DB_PATH`, set a new secret `ANALYTICS_ADMIN_TOKEN`, and set `ALLOWED_ORIGINS` to the exact portfolio origin. GitHub Pages cannot run the analytics API, so the portfolio must send to the separately hosted API: set `data-api-url` to its absolute `/api/chat` URL. The analytics event endpoint uses that API origin automatically. Configure the hosting provider's own request-log retention separately; provider-level connection logs are outside this app's aggregate database.
+
 ## Deploy
 
 Pushes to `main` automatically publish the site through `.github/workflows/pages.yml`. The repository Pages source must be **GitHub Actions**; the deployment run publishes the live URL in its summary.

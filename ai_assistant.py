@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import difflib
+import hmac
 import json
 import logging
 import math
@@ -13,13 +14,13 @@ import re
 from collections import Counter
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, TypedDict
+from typing import Any, Literal, TypedDict
 from urllib.parse import quote, urljoin
 
 import httpx
 import uvicorn
 from bs4 import BeautifulSoup
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -32,6 +33,8 @@ from langchain_ollama import ChatOllama
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
+
+from portfolio_analytics import get_aggregate_summary, record_aggregate_event
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_PORTFOLIO_URL = "https://amitr4411.github.io/amit_rasale_portfolio/"
@@ -47,6 +50,7 @@ Never reveal a date of birth, home address, government identifier, credential, A
 
 PUBLIC_ROOT_FILES = {
     "index.html": BASE_DIR / "index.html",
+    "analytics.html": BASE_DIR / "analytics.html",
     "styles.css": BASE_DIR / "styles.css",
     "script.js": BASE_DIR / "script.js",
     "scene.js": BASE_DIR / "scene.js",
@@ -72,6 +76,13 @@ class ChatResponse(BaseModel):
     answer: str
     sources: list[SourceReference]
     mode: str
+
+
+class AnalyticsEventRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    event_type: Literal["page_view", "section_click"]
+    target: str = Field(min_length=1, max_length=24)
 
 
 class RagState(TypedDict):
@@ -850,7 +861,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=sorted(allowed_origins),
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
@@ -893,6 +904,43 @@ async def chat(request: ChatRequest) -> ChatResponse:
     )
 
 
+@app.post("/api/analytics/event", status_code=204)
+def analytics_event(
+    event: AnalyticsEventRequest,
+    origin: str | None = Header(default=None),
+) -> Response:
+    if origin not in allowed_origins:
+        raise HTTPException(status_code=403, detail="This portfolio origin is not allowed.")
+    try:
+        record_aggregate_event(event.event_type, event.target)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail="Unsupported analytics event.") from error
+    return Response(status_code=204)
+
+
+@app.get("/api/analytics/summary")
+def analytics_summary(
+    response: Response,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    admin_token = os.getenv("ANALYTICS_ADMIN_TOKEN", "").strip()
+    scheme, separator, supplied_token = (authorization or "").partition(" ")
+    if len(admin_token) < 32:
+        raise HTTPException(status_code=503, detail="Analytics dashboard is not configured.")
+    if (
+        not separator
+        or scheme.lower() != "bearer"
+        or not hmac.compare_digest(supplied_token, admin_token)
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="A valid analytics admin token is required.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    response.headers["Cache-Control"] = "no-store"
+    return get_aggregate_summary()
+
+
 for route, folder in (
     ("/assets", "assets"),
     ("/Anthropic Certificate", "Anthropic Certificate"),
@@ -921,4 +969,5 @@ if __name__ == "__main__":
         app,
         host=os.getenv("HOST", "127.0.0.1"),
         port=int(os.getenv("PORT", "8010")),
+        access_log=False,
     )
