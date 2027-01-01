@@ -30,7 +30,9 @@ The supplied résumé PDF is included for public in-browser preview and download
 
 ## Portfolio assistant
 
-The floating portfolio guide searches page content locally and links to matching sections. It does not call an LLM or require an API key, so answers are limited to information on this page.
+The floating portfolio guide calls the Python API for grounded AI answers and source links. If the API is unavailable, the browser falls back to local portfolio search. The backend fetches `PORTFOLIO_URL` (falling back to the local `index.html`), reads `amitinfo.md`, indexes both with embeddings, and exposes the retrieval function as an MCP tool used by the LangGraph flow.
+
+Install `requirements-ai.txt`, provide `amitinfo.md` beside `ai_assistant.py` (or set `AMIT_INFO_PATH`), set `OPENAI_API_KEY` in the server environment, then run `python ai_assistant.py` (local URL: `http://127.0.0.1:8010`). The default model is `gpt-4o-mini`; `OPENAI_MODEL`, `OPENAI_BASE_URL`, and `OPENAI_EMBEDDING_MODEL` can be set for an OpenAI-compatible provider. `amitinfo.md` is git-ignored; upload it separately to a hosted backend. The profile file and retrieved excerpts are sent to the configured provider for embeddings and answers, so include only public professional information. Never put API keys in the page or repository. GitHub Pages cannot host the Python API: run this service separately and set the widget's `data-api-url` to its `/api/chat` URL. Configure `ALLOWED_ORIGINS` for the public portfolio origin.
 
 ## Deploy
 

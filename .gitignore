@@ -1,2 +1,5 @@
 linedin.md
 .DS_Store
+.venv/
+__pycache__/
+amitinfo.md

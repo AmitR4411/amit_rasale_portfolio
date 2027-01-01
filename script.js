@@ -144,6 +144,38 @@ if (assistant && assistantToggle && assistantPanel && assistantForm && assistant
 
     assistantMessages.append(message);
     assistantMessages.scrollTop = assistantMessages.scrollHeight;
+    return message;
+  }
+
+  function appendAiAnswer(answer, sources = []) {
+    const message = document.createElement("div");
+    message.className = "assistant-message assistant-message--bot";
+    const paragraph = document.createElement("p");
+    paragraph.textContent = answer;
+    message.append(paragraph);
+
+    sources.forEach((source) => {
+      const href = typeof source.url === "string" ? source.url : "";
+      if (/^(https?:\/\/|#[a-zA-Z0-9_-]+$)/.test(href)) {
+        const link = document.createElement("a");
+        link.className = "assistant-result-link";
+        link.href = href;
+        link.textContent = `Source: ${source.title || "Portfolio content"}`;
+        if (/^https?:\/\//.test(href)) {
+          link.target = "_blank";
+          link.rel = "noreferrer";
+        }
+        message.append(link);
+      } else {
+        const label = document.createElement("p");
+        label.className = "assistant-result";
+        label.textContent = `Source: ${source.title || "Portfolio content"}`;
+        message.append(label);
+      }
+    });
+
+    assistantMessages.append(message);
+    assistantMessages.scrollTop = assistantMessages.scrollHeight;
   }
 
   function answerQuestion(question) {
@@ -177,13 +209,43 @@ if (assistant && assistantToggle && assistantPanel && assistantForm && assistant
     }
   }
 
-  function submitQuestion(question) {
+  async function submitQuestion(question) {
     const trimmed = question.trim();
     if (!trimmed) return;
     appendMessage(trimmed, "user");
-    answerQuestion(trimmed);
-    assistantInput.value = "";
-    assistantInput.focus();
+    const pending = appendMessage("Searching Amit’s profile…", "bot");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 20000);
+
+    try {
+      const response = await fetch(assistant.dataset.apiUrl || "/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: trimmed }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        throw new Error(`AI backend returned HTTP ${response.status}`);
+      }
+
+      const result = await response.json();
+      if (typeof result.answer !== "string" || !result.answer.trim()) {
+        throw new Error("AI backend returned an empty answer");
+      }
+
+      pending.remove();
+      appendAiAnswer(result.answer, Array.isArray(result.sources) ? result.sources : []);
+    } catch (error) {
+      pending.remove();
+      console.warn("Portfolio AI is unavailable; using local page search.", error);
+      appendMessage("The AI service isn’t available right now; I’ll search the portfolio page instead.", "bot");
+      answerQuestion(trimmed);
+    } finally {
+      window.clearTimeout(timeout);
+      assistantInput.value = "";
+      assistantInput.focus();
+    }
   }
 
   function setAssistantOpen(isOpen, restoreFocus = true) {
