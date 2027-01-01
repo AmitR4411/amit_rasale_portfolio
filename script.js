@@ -372,7 +372,7 @@ if (assistant && assistantToggle && assistantPanel && assistantForm && assistant
     }
 
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 5000);
+    const timeout = window.setTimeout(() => controller.abort(), 4000);
 
     try {
       const response = await fetch(assistant.dataset.apiUrl || "/api/chat", {
