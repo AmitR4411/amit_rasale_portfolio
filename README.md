@@ -64,6 +64,6 @@ The API creates the database directory automatically; the database file is git-i
 
 ## Deploy
 
-Pushes to `main` automatically publish the site through `.github/workflows/pages.yml`. The repository Pages source must be **GitHub Actions**; the workflow checks for an existing Pages site and does not attempt to enable one using `GITHUB_TOKEN`. The deployment run publishes the live URL in its summary.
+Pushes to `main` automatically publish the site through `.github/workflows/pages.yml`. The Pages artifact is assembled from an explicit allowlist of `index.html`, its CSS/JavaScript, public image/logo assets, résumé, and certificates. It excludes Python source, tests, requirements, the analytics dashboard, and repository documentation. The repository itself remains public, so its source is still visible on GitHub. The repository Pages source must be **GitHub Actions**; the workflow checks for an existing Pages site and does not attempt to enable one using `GITHUB_TOKEN`. The deployment run publishes the live URL in its summary.
 
 If Pages is not enabled yet, the repository owner must enable it in **Settings → Pages** and select **GitHub Actions** as the build source. The raw LinkedIn export remains ignored by Git and is not published.
