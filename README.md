@@ -65,6 +65,6 @@ The API creates the database directory automatically. Keep the token and databas
 
 ## Deploy
 
-Pushes to `main` automatically publish the site through `.github/workflows/pages.yml`. The repository Pages source must be **GitHub Actions**; the deployment run publishes the live URL in its summary.
+Pushes to `main` automatically publish the site through `.github/workflows/pages.yml`. The repository Pages source must be **GitHub Actions**; the workflow checks for an existing Pages site and does not attempt to enable one using `GITHUB_TOKEN`. The deployment run publishes the live URL in its summary.
 
 If Pages is not enabled yet, the repository owner must enable it in **Settings → Pages** and select **GitHub Actions** as the build source. The raw LinkedIn export remains ignored by Git and is not published.

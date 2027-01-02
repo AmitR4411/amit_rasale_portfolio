@@ -32,9 +32,7 @@ jobs:
           git fetch --depth=1 origin "${GITHUB_REF}"
           git checkout --detach "${GITHUB_SHA}"
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
+        uses: actions/configure-pages@v6
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
