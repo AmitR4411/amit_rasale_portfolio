@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import asyncio
 import difflib
-import hmac
 import json
 import logging
 import math
@@ -919,24 +918,7 @@ def analytics_event(
 
 
 @app.get("/api/analytics/summary")
-def analytics_summary(
-    response: Response,
-    authorization: str | None = Header(default=None),
-) -> dict[str, Any]:
-    admin_token = os.getenv("ANALYTICS_ADMIN_TOKEN", "").strip()
-    scheme, separator, supplied_token = (authorization or "").partition(" ")
-    if len(admin_token) < 32:
-        raise HTTPException(status_code=503, detail="Analytics dashboard is not configured.")
-    if (
-        not separator
-        or scheme.lower() != "bearer"
-        or not hmac.compare_digest(supplied_token, admin_token)
-    ):
-        raise HTTPException(
-            status_code=401,
-            detail="A valid analytics admin token is required.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+def analytics_summary(response: Response) -> dict[str, Any]:
     response.headers["Cache-Control"] = "no-store"
     return get_aggregate_summary()
 

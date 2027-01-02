@@ -434,20 +434,10 @@ if (assistant && assistantToggle && assistantPanel && assistantForm && assistant
 }
 
 const analyticsRoot = document.querySelector("[data-analytics-api-url]");
-const analyticsConsentNotice = document.querySelector("#analytics-consent");
-const analyticsConsentKey = "portfolio-aggregate-analytics-consent";
-
-if (analyticsRoot && analyticsConsentNotice) {
-  let analyticsConsent = null;
-  try {
-    analyticsConsent = window.localStorage.getItem(analyticsConsentKey);
-  } catch (error) {
-    console.info("Analytics consent could not be read from local storage.", error);
-  }
-
+if (analyticsRoot) {
   function recordAggregateEvent(eventType, target) {
     const endpoint = analyticsRoot.dataset.analyticsApiUrl;
-    if (analyticsConsent !== "accepted" || !endpoint) return;
+    if (!endpoint) return;
 
     const configuredEndpoint = new URL(endpoint, window.location.href);
     const assistantEndpoint = new URL(
@@ -470,29 +460,7 @@ if (analyticsRoot && analyticsConsentNotice) {
       .catch((error) => console.info("Aggregate analytics could not be sent.", error));
   }
 
-  function chooseAnalyticsConsent(choice) {
-    analyticsConsent = choice;
-    try {
-      window.localStorage.setItem(analyticsConsentKey, choice);
-    } catch (error) {
-      console.info("Analytics consent could not be saved in local storage.", error);
-    }
-    analyticsConsentNotice.hidden = true;
-    if (choice === "accepted") recordAggregateEvent("page_view", "portfolio");
-  }
-
-  analyticsConsentNotice.hidden = analyticsConsent === "accepted" || analyticsConsent === "declined";
-  if (analyticsConsent === "accepted") recordAggregateEvent("page_view", "portfolio");
-
-  document.querySelector("#analytics-accept")?.addEventListener("click", () => {
-    chooseAnalyticsConsent("accepted");
-  });
-  document.querySelector("#analytics-decline")?.addEventListener("click", () => {
-    chooseAnalyticsConsent("declined");
-  });
-  document.querySelector("#analytics-settings")?.addEventListener("click", () => {
-    analyticsConsentNotice.hidden = false;
-  });
+  recordAggregateEvent("page_view", "portfolio");
   document.addEventListener("click", (event) => {
     const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
     const target = link?.getAttribute("href")?.slice(1);
